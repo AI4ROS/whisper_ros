@@ -87,6 +87,12 @@ target_link_libraries(silero_vad_node
   ${audio_common_msgs_TARGETS}
 )
 
+# Emit DT_RPATH instead of DT_RUNPATH so the ONNX Runtime directory chosen at
+# build time (onnxruntime_vendor) is searched before LD_LIBRARY_PATH. Without
+# this, another libonnxruntime.so.1 earlier in LD_LIBRARY_PATH is loaded and 
+# the node fails at startup with "version `VERS_1.24.3' not found".
+target_link_options(silero_vad_node PRIVATE "-Wl,--disable-new-dtags")
+
 # Export dependencies
 ament_export_dependencies(whisper_cpp_vendor)
 ament_export_dependencies(onnxruntime_vendor)
