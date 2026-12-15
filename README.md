@@ -42,6 +42,18 @@ rosdep install --from-paths src --ignore-src -r -y
 colcon build --cmake-args -DGGML_CUDA=ON # To use CUDA on Whisper
 ```
 
+On macOS, whisper.cpp enables the Metal backend and Apple Accelerate (BLAS) by default. To build whisper_ros with Metal on Apple Silicon:
+
+```shell
+colcon build --cmake-args -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON
+```
+
+- `GGML_METAL=ON` enables GPU offload through Metal.
+- `GGML_METAL_EMBED_LIBRARY=ON` embeds the Metal kernels into the library, so no extra files are needed at runtime.
+- `GGML_BLAS=ON` uses Apple Accelerate for BLAS and is enabled by default on Apple platforms. Add `-DGGML_BLAS=OFF` to disable it.
+
+To use the GPU, keep `gpu.enabled: true` in the Whisper parameters (it is the default). On startup, the node log should show the Metal device, e.g. `ggml_metal_device_init: GPU name: ...`.
+
 To accelerate CPU-only inference, whisper_ros can be compiled with BLAS support using [OpenBLAS](https://www.openblas.net/) (install it first, e.g., `sudo apt install libopenblas-dev`):
 
 ```shell
