@@ -31,7 +31,7 @@ This repository provides a set of ROS 2 packages to integrate [whisper.cpp](http
 
 ## Installation
 
-To run whisper_ros with CUDA, first, you must install the [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit). SileroVAD runs on CPU using the [onnxruntime_vendor](https://github.com/ros-controls/onnxruntime_vendor) package from the ROS distro.
+SileroVAD runs on CPU using the [onnxruntime_vendor](https://github.com/ros-controls/onnxruntime_vendor) package from the ROS distro.
 
 ```shell
 cd ~/ros2_ws/src
@@ -39,20 +39,34 @@ git clone https://github.com/mgonzs13/whisper_ros.git
 cd ~/ros2_ws
 vcs import src < src/whisper_ros/dependencies.repos
 rosdep install --from-paths src --ignore-src -r -y
-colcon build --cmake-args -DGGML_CUDA=ON # To use CUDA on Whisper
+colcon build
 ```
 
-On macOS, whisper.cpp enables the Metal backend and Apple Accelerate (BLAS) by default. To build whisper_ros with Metal on Apple Silicon:
+The default build uses the CPU backend. Use one of the following subsections to enable GPU acceleration.
+
+### CUDA
+
+To run whisper_ros with CUDA, first, you must install the [CUDA Toolkit](https://developer.nvidia.com/cuda-toolkit). Then build with:
 
 ```shell
-colcon build --cmake-args -DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON
+colcon build --cmake-args -DGGML_CUDA=ON
 ```
 
-- `GGML_METAL=ON` enables GPU offload through Metal.
-- `GGML_METAL_EMBED_LIBRARY=ON` embeds the Metal kernels into the library, so no extra files are needed at runtime.
+### Metal (Apple Silicon)
+
+On macOS, whisper.cpp enables the Metal backend and Apple Accelerate (BLAS) by default. Since `onnxruntime_vendor` does not support macOS, ONNX Runtime (used by SileroVAD on CPU) must come from the environment (e.g., `onnxruntime-cpp` from conda-forge/robostack) and the vendor package must be built with `AMENT_VENDOR_POLICY=NEVER_VENDOR`:
+
+```shell
+colcon build --cmake-args -DGGML_METAL=ON -DAMENT_VENDOR_POLICY=NEVER_VENDOR
+```
+
+- `GGML_METAL=ON` enables GPU offload through Metal. `GGML_METAL_EMBED_LIBRARY` is enabled automatically when `GGML_METAL=ON`, so no extra flag is needed.
+- `AMENT_VENDOR_POLICY=NEVER_VENDOR` makes `onnxruntime_vendor` use the ONNX Runtime already installed in the environment instead of vendoring one. Only the ggml backend uses Metal; ONNX Runtime stays on the CPU provider.
 - `GGML_BLAS=ON` uses Apple Accelerate for BLAS and is enabled by default on Apple platforms. Add `-DGGML_BLAS=OFF` to disable it.
 
 To use the GPU, keep `gpu.enabled: true` in the Whisper parameters (it is the default). On startup, the node log should show the Metal device, e.g. `ggml_metal_device_init: GPU name: ...`.
+
+### BLAS (OpenBLAS)
 
 To accelerate CPU-only inference, whisper_ros can be compiled with BLAS support using [OpenBLAS](https://www.openblas.net/) (install it first, e.g., `sudo apt install libopenblas-dev`):
 
