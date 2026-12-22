@@ -61,6 +61,15 @@ if(GGML_BLAS)
   )
 endif()
 
+if(GGML_METAL)
+  set_target_properties(
+    ggml-metal PROPERTIES
+    OUTPUT_NAME "whisper_ggml_metal"
+    INTERFACE_INCLUDE_DIRECTORIES "$<BUILD_INTERFACE:${whisper_SOURCE_DIR}/ggml/include>"
+    CXX_STANDARD 17
+  )
+endif()
+
 if(GGML_OPENCL)
   set_target_properties(
     ggml-opencl PROPERTIES
@@ -122,6 +131,10 @@ endif()
 
 if(GGML_BLAS)
   list(APPEND INSTALL_TARGETS ggml-blas)
+endif()
+
+if(GGML_METAL)
+  list(APPEND INSTALL_TARGETS ggml-metal)
 endif()
 
 if(GGML_OPENCL)
