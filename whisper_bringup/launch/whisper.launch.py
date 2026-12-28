@@ -34,6 +34,9 @@ from ament_index_python.packages import get_package_share_directory
 def generate_launch_description():
 
     config_dir = os.path.join(get_package_share_directory("whisper_bringup"), "config")
+    silero_config_dir = os.path.join(
+        get_package_share_directory("silero_vad_bringup"), "config"
+    )
 
     stream_cmd = DeclareLaunchArgument(
         "stream",
@@ -63,6 +66,11 @@ def generate_launch_description():
         description="Path to the Whisper node parameters file "
         "(e.g. config/whisper_ventuno.yaml for the Arduino VENTUNO Q)",
     )
+    silero_vad_params_file_cmd = DeclareLaunchArgument(
+        "silero_vad_params_file",
+        default_value=os.path.join(silero_config_dir, "silero_vad.yaml"),
+        description="Path to the Silero VAD node parameters file",
+    )
 
     return LaunchDescription(
         [
@@ -70,6 +78,7 @@ def generate_launch_description():
             silero_vad_enabled_cmd,
             vad_audio_topic_cmd,
             whisper_params_file_cmd,
+            silero_vad_params_file_cmd,
             Node(
                 package="whisper_ros",
                 executable="whisper_server_node",
@@ -91,15 +100,15 @@ def generate_launch_description():
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     os.path.join(
-                        get_package_share_directory("whisper_bringup"),
+                        get_package_share_directory("silero_vad_bringup"),
                         "launch",
                         "silero-vad.launch.py",
                     )
                 ),
                 launch_arguments={
+                    "namespace": "whisper",
                     "silero_vad_params_file": LaunchConfiguration(
-                        "silero_vad_params_file",
-                        default=os.path.join(config_dir, "silero_vad.yaml"),
+                        "silero_vad_params_file"
                     ),
                     "silero_vad_enabled": LaunchConfiguration("silero_vad_enabled"),
                     "vad_audio_topic": LaunchConfiguration("vad_audio_topic"),

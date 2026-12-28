@@ -12,17 +12,13 @@ find_package(rclcpp_action REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
-find_package(audio_common_msgs REQUIRED)
 find_package(whisper_msgs REQUIRED)
 find_package(whisper_cpp_vendor REQUIRED)
-find_package(onnxruntime_vendor REQUIRED)
 find_package(whisper_hfhub_vendor REQUIRED)
 find_package(Threads REQUIRED)
-find_library(PORTAUDIO_LIB portaudio REQUIRED)
 
 include_directories(
   include
-  ${PORTAUDIO_INCLUDE_DIR}
 )
 
 # whisper_node
@@ -66,36 +62,8 @@ target_link_libraries(whisper_server_node
   ${whisper_msgs_TARGETS}
 )
 
-# silero_vad_node
-add_executable(silero_vad_node
-  src/silero_vad_main.cpp
-  src/silero_vad/silero_vad_node.cpp
-  src/silero_vad/frame_buffer.cpp
-  src/silero_vad/vad_iterator.cpp
-  src/silero_vad/timestamp.cpp
-  src/whisper_utils/logs.cpp
-  src/whisper_utils/download_model.cpp
-)
-target_link_libraries(silero_vad_node
-  ${PORTAUDIO_LIB}
-  rclcpp::rclcpp
-  rclcpp_lifecycle::rclcpp_lifecycle
-  onnxruntime::onnxruntime
-  whisper_hfhub_vendor::hfhub
-  ${std_msgs_TARGETS}
-  ${std_srvs_TARGETS}
-  ${audio_common_msgs_TARGETS}
-)
-
-# Emit DT_RPATH instead of DT_RUNPATH so the ONNX Runtime directory chosen at
-# build time (onnxruntime_vendor) is searched before LD_LIBRARY_PATH. Without
-# this, another libonnxruntime.so.1 earlier in LD_LIBRARY_PATH is loaded and 
-# the node fails at startup with "version `VERS_1.24.3' not found".
-target_link_options(silero_vad_node PRIVATE "-Wl,--disable-new-dtags")
-
 # Export dependencies
 ament_export_dependencies(whisper_cpp_vendor)
-ament_export_dependencies(onnxruntime_vendor)
 
 # Install
 install(TARGETS
@@ -108,19 +76,8 @@ install(TARGETS
   DESTINATION lib/${PROJECT_NAME}
 )
 
-install(TARGETS
-  silero_vad_node
-  DESTINATION lib/${PROJECT_NAME}
-)
-
 # TEST
 if(BUILD_TESTING)
-  find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_frame_buffer
-    test/test_frame_buffer.cpp
-    src/silero_vad/frame_buffer.cpp)
-  target_include_directories(test_frame_buffer PRIVATE include)
-
   find_package(ament_cmake_clang_format REQUIRED)
   ament_clang_format(CONFIG_FILE .clang-format)
 endif()

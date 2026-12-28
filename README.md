@@ -1,6 +1,6 @@
 # whisper_ros
 
-This repository provides a set of ROS 2 packages to integrate [whisper.cpp](https://github.com/ggerganov/whisper.cpp) into ROS 2 using [audio_common](https://github.com/mgonzs13/audio_common). Besides, [silero-vad](https://github.com/snakers4/silero-vad) is used to perform VAD (Voice Activity Detection).
+This repository provides a set of ROS 2 packages to integrate [whisper.cpp](https://github.com/ggerganov/whisper.cpp) into ROS 2 using [audio_common](https://github.com/mgonzs13/audio_common). Besides, [silero-vad](https://github.com/snakers4/silero-vad) is used to perform VAD (Voice Activity Detection) through the external [silero_vad_ros](https://github.com/AI4ROS/silero_vad_ros) repository.
 
 <div align="center">
 
@@ -31,7 +31,7 @@ This repository provides a set of ROS 2 packages to integrate [whisper.cpp](http
 
 ## Installation
 
-SileroVAD runs on CPU using the [onnxruntime_vendor](https://github.com/ros-controls/onnxruntime_vendor) package from the ROS distro.
+SileroVAD is provided by [silero_vad_ros](https://github.com/AI4ROS/silero_vad_ros) and runs on CPU using the [onnxruntime_vendor](https://github.com/ros-controls/onnxruntime_vendor) package from the ROS distro.
 
 ```shell
 cd ~/ros2_ws/src
@@ -54,7 +54,7 @@ colcon build --cmake-args -DGGML_CUDA=ON
 
 ### Metal (Apple Silicon)
 
-On macOS, whisper.cpp enables the Metal backend and Apple Accelerate (BLAS) by default. Since `onnxruntime_vendor` does not support macOS, ONNX Runtime (used by SileroVAD on CPU) must come from the environment (e.g., `onnxruntime-cpp` from conda-forge/robostack) and the vendor package must be built with `AMENT_VENDOR_POLICY=NEVER_VENDOR`:
+On macOS, whisper.cpp enables the Metal backend and Apple Accelerate (BLAS) by default. Since `onnxruntime_vendor` does not support macOS, ONNX Runtime (used by silero_vad_ros on CPU) must come from the environment (e.g., `onnxruntime-cpp` from conda-forge/robostack) and the vendor package must be built with `AMENT_VENDOR_POLICY=NEVER_VENDOR`:
 
 ```shell
 colcon build --cmake-args -DGGML_METAL=ON -DAMENT_VENDOR_POLICY=NEVER_VENDOR
