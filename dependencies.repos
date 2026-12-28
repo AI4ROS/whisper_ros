@@ -6,8 +6,8 @@ repositories:
   silero_vad_ros:
     type: git
     url: https://github.com/AI4ROS/silero_vad_ros.git
-    version: 1.0.0
+    version: 1.0.2
   huggingface_hub_cpp:
     type: git
     url: https://github.com/AI4ROS/huggingface-hub-cpp.git
-    version: 1.1.6
+    version: 1.1.7
