@@ -14,7 +14,7 @@ find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(whisper_msgs REQUIRED)
 find_package(whisper_cpp_vendor REQUIRED)
-find_package(whisper_hfhub_vendor REQUIRED)
+find_package(huggingface_hub_cpp REQUIRED)
 find_package(Threads REQUIRED)
 
 include_directories(
@@ -35,7 +35,7 @@ target_link_libraries(whisper_node
   rclcpp_lifecycle::rclcpp_lifecycle
   whisper_cpp_vendor::grammar
   whisper_cpp_vendor::whisper
-  whisper_hfhub_vendor::hfhub
+  huggingface_hub_cpp::huggingface_hub_cpp
   ${std_msgs_TARGETS}
   ${std_srvs_TARGETS}
   ${whisper_msgs_TARGETS}
@@ -56,7 +56,7 @@ target_link_libraries(whisper_server_node
   rclcpp_lifecycle::rclcpp_lifecycle
   whisper_cpp_vendor::grammar
   whisper_cpp_vendor::whisper
-  whisper_hfhub_vendor::hfhub
+  huggingface_hub_cpp::huggingface_hub_cpp
   ${std_msgs_TARGETS}
   ${std_srvs_TARGETS}
   ${whisper_msgs_TARGETS}

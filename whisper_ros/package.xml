@@ -17,7 +17,7 @@
   <depend>std_srvs</depend>
   <depend>whisper_msgs</depend>
   <depend>whisper_cpp_vendor</depend>
-  <depend>whisper_hfhub_vendor</depend>
+  <depend>huggingface_hub_cpp</depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>
