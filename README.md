@@ -190,7 +190,7 @@ ros2 launch whisper_bringup whisper.launch.py
 Send a goal action to listen:
 
 ```shell
-ros2 action send_goal /whisper/listen whisper_msgs/action/STT "{}"
+ros2 action send_goal /whisper/listen audio_common_msgs/action/STT "{}"
 ```
 
 Or try the example of a whisper client:

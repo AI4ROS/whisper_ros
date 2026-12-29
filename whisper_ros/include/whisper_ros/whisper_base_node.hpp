@@ -27,7 +27,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_lifecycle/lifecycle_node.hpp>
 
-#include "whisper_msgs/msg/transcription.hpp"
+#include "audio_common_msgs/msg/transcription.hpp"
 #include "whisper_ros/whisper.hpp"
 
 namespace whisper_ros {
@@ -129,7 +129,19 @@ protected:
    * @param audio A vector of floating-point audio samples.
    * @return A Transcription message containing the text and metadata.
    */
-  whisper_msgs::msg::Transcription transcribe(const std::vector<float> &audio);
+  audio_common_msgs::msg::Transcription
+  transcribe(const std::vector<float> &audio);
+
+  /**
+   * @brief Applies a language request to Whisper.
+   *
+   * An empty language restores the configured default; "auto" enables
+   * automatic language detection; any other value selects a fixed language.
+   *
+   * @param language Requested language.
+   * @return True when the language request was applied.
+   */
+  bool set_whisper_language(const std::string &language);
 
 private:
   /// @brief The Whisper model to use.

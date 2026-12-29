@@ -36,8 +36,13 @@ Whisper::Whisper(const std::string &model,
                  const whisper_full_params &wparams)
     : n_processors(n_processors), wparams(wparams) {
 
-  if (whisper_lang_id(wparams.language) == -1) {
-    WHISPER_LOG_ERROR("Unknown language '%s'\n", wparams.language);
+  this->language_str =
+      wparams.language != nullptr ? std::string(wparams.language) : "";
+  this->wparams.language = this->language_str.c_str();
+
+  if (!this->language_str.empty() && this->language_str != "auto" &&
+      whisper_lang_id(this->wparams.language) == -1) {
+    WHISPER_LOG_ERROR("Unknown language '%s'\n", this->wparams.language);
   }
 
   // init whisper
@@ -51,7 +56,8 @@ Whisper::Whisper(const std::string &model,
   if (!whisper_is_multilingual(this->ctx)) {
     if (std::string(this->wparams.language) != "en" ||
         this->wparams.translate) {
-      this->wparams.language = "en";
+      this->language_str = "en";
+      this->wparams.language = this->language_str.c_str();
       this->wparams.translate = false;
       WHISPER_LOG_WARN("Model is not multilingual, ignoring language and "
                        "translation options\n");
@@ -86,6 +92,7 @@ Whisper::transcribe(const std::vector<float> &pcmf32) {
   struct TranscriptionOutput result;
   result.text = "";
   result.prob = 0.0f;
+  result.language = "";
 
   // Validate minimum audio length (at least 100ms at 16kHz = 1600 samples)
   if (pcmf32.size() < 1600) {
@@ -103,6 +110,14 @@ Whisper::transcribe(const std::vector<float> &pcmf32) {
   } catch (const std::exception &e) {
     WHISPER_LOG_ERROR("Exception during transcription: %s", e.what());
     return result;
+  }
+
+  const int language_id = whisper_full_lang_id(this->ctx);
+  if (language_id >= 0) {
+    const char *language = whisper_lang_str(language_id);
+    if (language != nullptr) {
+      result.language = language;
+    }
   }
 
   const int n_segments = whisper_full_n_segments(this->ctx);
@@ -165,12 +180,17 @@ bool Whisper::set_grammar(const std::string &grammar,
     return false;
   }
 
+  auto start_rule_it = this->grammar_parsed.symbol_ids.find(start_rule);
+  if (start_rule_it == this->grammar_parsed.symbol_ids.end()) {
+    WHISPER_LOG_ERROR("Unknown grammar start rule '%s'", start_rule.c_str());
+    return false;
+  }
+
   this->grammar_rules = this->grammar_parsed.c_rules();
 
   this->wparams.grammar_rules = this->grammar_rules.data();
   this->wparams.n_grammar_rules = this->grammar_rules.size();
-  this->wparams.i_start_rule =
-      this->grammar_parsed.symbol_ids.at(start_rule.c_str());
+  this->wparams.i_start_rule = start_rule_it->second;
   this->wparams.grammar_penalty = grammar_penalty;
 
   return true;
@@ -182,6 +202,20 @@ void Whisper::reset_grammar() {
   this->wparams.n_grammar_rules = 0;
   this->wparams.i_start_rule = 0;
   this->wparams.grammar_penalty = 100.0f;
+}
+
+bool Whisper::set_language(const std::string &language) {
+  if (language.empty()) {
+    return false;
+  }
+  if (language != "auto" && whisper_lang_id(language.c_str()) == -1) {
+    WHISPER_LOG_WARN("Unknown language '%s'", language.c_str());
+    return false;
+  }
+  WHISPER_LOG_DEBUG("Setting language");
+  this->language_str = language;
+  this->wparams.language = this->language_str.c_str();
+  return true;
 }
 
 void Whisper::set_init_prompt(const std::string &prompt) {

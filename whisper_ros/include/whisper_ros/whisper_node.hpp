@@ -28,9 +28,10 @@
 #include <std_msgs/msg/float32_multi_array.hpp>
 #include <std_srvs/srv/empty.hpp>
 
-#include "whisper_msgs/msg/transcription.hpp"
-#include "whisper_msgs/srv/set_grammar.hpp"
-#include "whisper_msgs/srv/set_init_prompt.hpp"
+#include "audio_common_msgs/msg/transcription.hpp"
+#include "audio_common_msgs/srv/set_grammar.hpp"
+#include "audio_common_msgs/srv/set_init_prompt.hpp"
+#include "audio_common_msgs/srv/set_language.hpp"
 #include "whisper_ros/whisper_base_node.hpp"
 
 namespace whisper_ros {
@@ -62,25 +63,30 @@ public:
 
 private:
   /// Publisher for transcription messages.
-  rclcpp::Publisher<whisper_msgs::msg::Transcription>::SharedPtr publisher_;
+  rclcpp::Publisher<audio_common_msgs::msg::Transcription>::SharedPtr
+      publisher_;
 
   /// Subscription for voice activity detection (VAD) data.
   rclcpp::Subscription<std_msgs::msg::Float32MultiArray>::SharedPtr
       subscription_;
 
   /// Service for setting grammar configuration.
-  rclcpp::Service<whisper_msgs::srv::SetGrammar>::SharedPtr
+  rclcpp::Service<audio_common_msgs::srv::SetGrammar>::SharedPtr
       set_grammar_service_;
 
   /// Service for resetting grammar configuration.
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reset_grammar_service_;
 
   /// Service for setting the initial transcription prompt.
-  rclcpp::Service<whisper_msgs::srv::SetInitPrompt>::SharedPtr
+  rclcpp::Service<audio_common_msgs::srv::SetInitPrompt>::SharedPtr
       set_init_prompt_service_;
 
   /// Service for resetting the initial transcription prompt.
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reset_init_prompt_service_;
+
+  /// Service for setting the transcription language.
+  rclcpp::Service<audio_common_msgs::srv::SetLanguage>::SharedPtr
+      set_language_service_;
 
   /**
    * @brief Callback for processing voice activity detection (VAD) messages.
@@ -98,8 +104,9 @@ private:
    * failure.
    */
   void set_grammar_service_callback(
-      const std::shared_ptr<whisper_msgs::srv::SetGrammar::Request> request,
-      std::shared_ptr<whisper_msgs::srv::SetGrammar::Response> response);
+      const std::shared_ptr<audio_common_msgs::srv::SetGrammar::Request>
+          request,
+      std::shared_ptr<audio_common_msgs::srv::SetGrammar::Response> response);
 
   /**
    * @brief Callback for the ResetGrammar service.
@@ -119,8 +126,10 @@ private:
    * @param response Shared pointer to the response indicating success.
    */
   void set_init_prompt_service_callback(
-      const std::shared_ptr<whisper_msgs::srv::SetInitPrompt::Request> request,
-      std::shared_ptr<whisper_msgs::srv::SetInitPrompt::Response> response);
+      const std::shared_ptr<audio_common_msgs::srv::SetInitPrompt::Request>
+          request,
+      std::shared_ptr<audio_common_msgs::srv::SetInitPrompt::Response>
+          response);
 
   /**
    * @brief Callback for the ResetInitPrompt service.
@@ -131,6 +140,17 @@ private:
   void reset_init_prompt_service_callback(
       const std::shared_ptr<std_srvs::srv::Empty::Request> request,
       std::shared_ptr<std_srvs::srv::Empty::Response> response);
+
+  /**
+   * @brief Callback for the SetLanguage service.
+   *
+   * @param request Shared pointer to the request containing the language.
+   * @param response Shared pointer to the response indicating success.
+   */
+  void set_language_service_callback(
+      const std::shared_ptr<audio_common_msgs::srv::SetLanguage::Request>
+          request,
+      std::shared_ptr<audio_common_msgs::srv::SetLanguage::Response> response);
 };
 
 } // namespace whisper_ros

@@ -34,14 +34,14 @@ WhisperNode::WhisperNode() : WhisperBaseNode() {
 void WhisperNode::activate_ros_interfaces() {
   // services
   this->set_grammar_service_ =
-      this->create_service<whisper_msgs::srv::SetGrammar>(
+      this->create_service<audio_common_msgs::srv::SetGrammar>(
           "set_grammar",
           std::bind(&WhisperNode::set_grammar_service_callback, this, _1, _2));
   this->reset_grammar_service_ = this->create_service<std_srvs::srv::Empty>(
       "reset_grammar",
       std::bind(&WhisperNode::reset_grammar_service_callback, this, _1, _2));
   this->set_init_prompt_service_ =
-      this->create_service<whisper_msgs::srv::SetInitPrompt>(
+      this->create_service<audio_common_msgs::srv::SetInitPrompt>(
           "set_init_prompt",
           std::bind(&WhisperNode::set_init_prompt_service_callback, this, _1,
                     _2));
@@ -49,10 +49,15 @@ void WhisperNode::activate_ros_interfaces() {
       "reset_init_prompt",
       std::bind(&WhisperNode::reset_init_prompt_service_callback, this, _1,
                 _2));
+  this->set_language_service_ =
+      this->create_service<audio_common_msgs::srv::SetLanguage>(
+          "set_language",
+          std::bind(&WhisperNode::set_language_service_callback, this, _1, _2));
 
   // pubs, subs
-  this->publisher_ = this->create_publisher<whisper_msgs::msg::Transcription>(
-      "transcription", 10);
+  this->publisher_ =
+      this->create_publisher<audio_common_msgs::msg::Transcription>(
+          "transcription", 10);
   this->subscription_ =
       this->create_subscription<std_msgs::msg::Float32MultiArray>(
           "vad", 10, std::bind(&WhisperNode::vad_callback, this, _1));
@@ -72,6 +77,9 @@ void WhisperNode::deactivate_ros_interfaces() {
   this->reset_init_prompt_service_.reset();
   this->reset_init_prompt_service_ = nullptr;
 
+  this->set_language_service_.reset();
+  this->set_language_service_ = nullptr;
+
   this->publisher_.reset();
   this->publisher_ = nullptr;
 
@@ -87,8 +95,8 @@ void WhisperNode::vad_callback(
 }
 
 void WhisperNode::set_grammar_service_callback(
-    const std::shared_ptr<whisper_msgs::srv::SetGrammar::Request> request,
-    std::shared_ptr<whisper_msgs::srv::SetGrammar::Response> response) {
+    const std::shared_ptr<audio_common_msgs::srv::SetGrammar::Request> request,
+    std::shared_ptr<audio_common_msgs::srv::SetGrammar::Response> response) {
 
   response->success = this->whisper->set_grammar(
       request->grammar_config.grammar,        // grammar text
@@ -108,8 +116,9 @@ void WhisperNode::reset_grammar_service_callback(
 }
 
 void WhisperNode::set_init_prompt_service_callback(
-    const std::shared_ptr<whisper_msgs::srv::SetInitPrompt::Request> request,
-    std::shared_ptr<whisper_msgs::srv::SetInitPrompt::Response> response) {
+    const std::shared_ptr<audio_common_msgs::srv::SetInitPrompt::Request>
+        request,
+    std::shared_ptr<audio_common_msgs::srv::SetInitPrompt::Response> response) {
 
   this->whisper->set_init_prompt(request->prompt);
   response->success = true;
@@ -123,4 +132,16 @@ void WhisperNode::reset_init_prompt_service_callback(
   (void)response;
 
   this->whisper->reset_init_prompt();
+}
+
+void WhisperNode::set_language_service_callback(
+    const std::shared_ptr<audio_common_msgs::srv::SetLanguage::Request> request,
+    std::shared_ptr<audio_common_msgs::srv::SetLanguage::Response> response) {
+
+  response->success = this->set_whisper_language(request->language);
+  if (!response->success) {
+    RCLCPP_WARN(this->get_logger(),
+                "Cannot set language: Whisper is not initialized or the "
+                "language is not supported");
+  }
 }

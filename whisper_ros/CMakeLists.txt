@@ -12,7 +12,7 @@ find_package(rclcpp_action REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
-find_package(whisper_msgs REQUIRED)
+find_package(audio_common_msgs REQUIRED)
 find_package(whisper_cpp_vendor REQUIRED)
 find_package(huggingface_hub_cpp REQUIRED)
 find_package(Threads REQUIRED)
@@ -38,7 +38,7 @@ target_link_libraries(whisper_node
   huggingface_hub_cpp::huggingface_hub_cpp
   ${std_msgs_TARGETS}
   ${std_srvs_TARGETS}
-  ${whisper_msgs_TARGETS}
+  ${audio_common_msgs_TARGETS}
 )
 
 # whisper_server_node
@@ -59,7 +59,7 @@ target_link_libraries(whisper_server_node
   huggingface_hub_cpp::huggingface_hub_cpp
   ${std_msgs_TARGETS}
   ${std_srvs_TARGETS}
-  ${whisper_msgs_TARGETS}
+  ${audio_common_msgs_TARGETS}
 )
 
 # Export dependencies

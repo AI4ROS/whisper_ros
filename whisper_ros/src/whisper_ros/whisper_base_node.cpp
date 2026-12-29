@@ -381,7 +381,7 @@ WhisperBaseNode::on_shutdown(const rclcpp_lifecycle::State &) {
       CallbackReturn::SUCCESS;
 }
 
-whisper_msgs::msg::Transcription
+audio_common_msgs::msg::Transcription
 WhisperBaseNode::transcribe(const std::vector<float> &audio) {
 
   auto start_time = this->get_clock()->now();
@@ -391,10 +391,19 @@ WhisperBaseNode::transcribe(const std::vector<float> &audio) {
   auto end_time = this->get_clock()->now();
 
   RCLCPP_INFO(this->get_logger(), "Text heard: %s", text.c_str());
-  whisper_msgs::msg::Transcription msg;
+  audio_common_msgs::msg::Transcription msg;
   msg.text = text;
   msg.audio_time = static_cast<float>(audio.size()) / WHISPER_SAMPLE_RATE;
   msg.transcription_time = (end_time - start_time).seconds();
+  msg.language = result.language;
 
   return msg;
+}
+
+bool WhisperBaseNode::set_whisper_language(const std::string &language) {
+  if (!this->whisper) {
+    return false;
+  }
+  const std::string requested = language.empty() ? this->language : language;
+  return this->whisper->set_language(requested);
 }

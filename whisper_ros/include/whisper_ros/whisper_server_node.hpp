@@ -31,8 +31,8 @@
 #include <std_msgs/msg/float32_multi_array.hpp>
 #include <std_srvs/srv/set_bool.hpp>
 
-#include "whisper_msgs/action/stt.hpp"
-#include "whisper_msgs/msg/transcription.hpp"
+#include "audio_common_msgs/action/stt.hpp"
+#include "audio_common_msgs/msg/transcription.hpp"
 #include "whisper_ros/whisper_base_node.hpp"
 
 namespace whisper_ros {
@@ -44,7 +44,7 @@ namespace whisper_ros {
  */
 class WhisperServerNode : public WhisperBaseNode {
 
-  using STT = whisper_msgs::action::STT;
+  using STT = audio_common_msgs::action::STT;
   using GoalHandleSTT = rclcpp_action::ServerGoalHandle<STT>;
 
 public:
@@ -74,7 +74,7 @@ protected:
 
 private:
   /// The transcription message containing the converted text.
-  whisper_msgs::msg::Transcription transcription_msg;
+  audio_common_msgs::msg::Transcription transcription_msg;
 
   /// Mutex for synchronizing access to the transcription message.
   std::mutex transcription_mutex;

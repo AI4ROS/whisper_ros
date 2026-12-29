@@ -20,6 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#include <exception>
 #include <memory>
 
 #include "whisper.h"
@@ -121,16 +122,87 @@ void WhisperServerNode::execute(
   // get goal data
   this->goal_handle_ = goal_handle;
   auto goal = goal_handle->get_goal();
+  auto result = std::make_shared<STT::Result>();
+
+  if (!this->whisper) {
+    RCLCPP_ERROR(this->get_logger(),
+                 "Cannot execute STT goal: Whisper is not initialized");
+    if (goal_handle->is_active()) {
+      goal_handle->abort(result);
+    }
+    return;
+  }
+
+  bool prompt_changed = false;
+  bool grammar_changed = false;
+  bool language_changed = false;
+
+  auto restore_state = [&]() {
+    if (prompt_changed) {
+      if (this->initial_prompt.empty()) {
+        this->whisper->reset_init_prompt();
+      } else {
+        this->whisper->set_init_prompt(this->initial_prompt);
+      }
+      prompt_changed = false;
+    }
+    if (grammar_changed) {
+      this->whisper->reset_grammar();
+      grammar_changed = false;
+    }
+    if (language_changed) {
+      this->set_whisper_language("");
+      language_changed = false;
+    }
+  };
 
   if (!goal->grammar_config.grammar.empty()) {
-    this->whisper->set_grammar(goal->grammar_config.grammar,
-                               goal->grammar_config.start_rule,
-                               goal->grammar_config.grammar_penalty);
-  }
-  this->whisper->set_init_prompt(goal->prompt);
+    try {
+      if (!this->whisper->set_grammar(
+              goal->grammar_config.grammar, goal->grammar_config.start_rule,
+              static_cast<float>(goal->grammar_config.grammar_penalty))) {
+        RCLCPP_ERROR(this->get_logger(), "Failed to set grammar");
+        restore_state();
+        if (goal_handle->is_active()) {
+          goal_handle->abort(result);
+        }
+        return;
+      }
 
-  auto result = std::make_shared<STT::Result>();
-  this->transcription_msg.text.clear();
+    } catch (const std::exception &e) {
+      RCLCPP_ERROR(this->get_logger(), "Failed to set grammar: %s", e.what());
+      restore_state();
+      if (goal_handle->is_active()) {
+        goal_handle->abort(result);
+      }
+      return;
+    }
+
+    grammar_changed = true;
+  }
+
+  if (!goal->prompt.empty()) {
+    this->whisper->set_init_prompt(goal->prompt);
+    prompt_changed = true;
+  }
+
+  if (!goal->language.empty()) {
+    if (!this->set_whisper_language(goal->language)) {
+      RCLCPP_ERROR(this->get_logger(), "Failed to set language '%s'",
+                   goal->language.c_str());
+      restore_state();
+      if (goal_handle->is_active()) {
+        goal_handle->abort(result);
+      }
+      return;
+    }
+    language_changed = true;
+  }
+
+  {
+    std::lock_guard<std::mutex> lock(this->transcription_mutex);
+    this->transcription_msg = audio_common_msgs::msg::Transcription();
+  }
 
   this->enable_silero(true);
 
@@ -143,16 +215,20 @@ void WhisperServerNode::execute(
     }
   }
 
-  // reset
-  this->whisper->reset_grammar();
-  this->whisper->reset_init_prompt();
+  audio_common_msgs::msg::Transcription transcription;
+  {
+    std::lock_guard<std::mutex> lock(this->transcription_mutex);
+    transcription = this->transcription_msg;
+  }
+
+  restore_state();
   this->enable_silero(false);
 
   if (goal_handle->is_canceling()) {
     goal_handle->canceled(result);
 
   } else {
-    result->transcription = this->transcription_msg;
+    result->transcription = transcription;
     goal_handle->succeed(result);
   }
 }

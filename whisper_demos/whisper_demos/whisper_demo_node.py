@@ -24,9 +24,9 @@
 
 
 import rclpy
+from audio_common_msgs.action import STT
 from rclpy.node import Node
 from rclpy.action import ActionClient
-from whisper_msgs.action import STT
 
 
 class WhisperDemoNode(Node):
@@ -54,6 +54,7 @@ class WhisperDemoNode(Node):
         self.get_logger().info(
             f"Transcription time: {result.transcription.transcription_time}"
         )
+        self.get_logger().info(f"Language: {result.transcription.language}")
 
 
 def main():

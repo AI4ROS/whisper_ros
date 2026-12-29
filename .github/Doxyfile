@@ -951,7 +951,6 @@ WARN_LOGFILE =
 
 INPUT = README.md \
     whisper_ros \
-    whisper_msgs \
     whisper_demos \
     whisper_cpp_vendor \
     whisper_bringup

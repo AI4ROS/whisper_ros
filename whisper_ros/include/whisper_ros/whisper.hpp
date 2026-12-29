@@ -36,6 +36,9 @@ struct TranscriptionOutput {
 
   /// The confidence probability of the transcription.
   float prob;
+
+  /// The language code used or detected for the transcription.
+  std::string language;
 };
 
 namespace whisper_ros {
@@ -86,6 +89,11 @@ public:
   /// Resets the grammar to its default state.
   void reset_grammar();
 
+  /// Sets the language used for transcription.
+  /// @param language Language code (e.g., "en") or "auto".
+  /// @return True when the language is supported and was applied.
+  bool set_language(const std::string &language);
+
   /// Sets an initial prompt for transcription.
   /// @param prompt The initial prompt text.
   void set_init_prompt(const std::string &prompt);
@@ -111,6 +119,9 @@ protected:
 
   /// Stored initial prompt string to avoid dangling pointer.
   std::string initial_prompt_str;
+
+  /// Stored language string to avoid dangling pointer.
+  std::string language_str;
 };
 
 } // namespace whisper_ros
