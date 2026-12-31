@@ -2,11 +2,11 @@ repositories:
   audio_common:
     type: git
     url: https://github.com/AI4ROS/audio_common
-    version: 5.0.0
+    version: 5.0.1
   silero_vad_ros:
     type: git
     url: https://github.com/AI4ROS/silero_vad_ros.git
-    version: 1.1.0
+    version: 2.0.0
   huggingface_hub_cpp:
     type: git
     url: https://github.com/AI4ROS/huggingface-hub-cpp.git

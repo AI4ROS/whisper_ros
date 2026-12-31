@@ -25,9 +25,9 @@
 
 #include <memory>
 
-#include <std_msgs/msg/float32_multi_array.hpp>
 #include <std_srvs/srv/empty.hpp>
 
+#include "audio_common_msgs/msg/audio_stamped.hpp"
 #include "audio_common_msgs/msg/transcription.hpp"
 #include "audio_common_msgs/srv/set_grammar.hpp"
 #include "audio_common_msgs/srv/set_init_prompt.hpp"
@@ -67,7 +67,7 @@ private:
       publisher_;
 
   /// Subscription for voice activity detection (VAD) data.
-  rclcpp::Subscription<std_msgs::msg::Float32MultiArray>::SharedPtr
+  rclcpp::Subscription<audio_common_msgs::msg::AudioStamped>::SharedPtr
       subscription_;
 
   /// Service for setting grammar configuration.
@@ -91,9 +91,9 @@ private:
   /**
    * @brief Callback for processing voice activity detection (VAD) messages.
    *
-   * @param msg A shared pointer to the received Float32MultiArray message.
+   * @param msg A shared pointer to the received AudioStamped message.
    */
-  void vad_callback(const std_msgs::msg::Float32MultiArray::SharedPtr msg);
+  void vad_callback(const audio_common_msgs::msg::AudioStamped::SharedPtr msg);
 
   /**
    * @brief Callback for the SetGrammar service.

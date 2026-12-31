@@ -22,7 +22,9 @@
 
 #include <exception>
 #include <memory>
+#include <vector>
 
+#include "audio_common_dsp/audio_converter.hpp"
 #include "whisper.h"
 #include "whisper_ros/whisper_server_node.hpp"
 
@@ -39,7 +41,7 @@ void WhisperServerNode::activate_ros_interfaces() {
       this->create_client<std_srvs::srv::SetBool>("enable_vad");
 
   this->subscription_ =
-      this->create_subscription<std_msgs::msg::Float32MultiArray>(
+      this->create_subscription<audio_common_msgs::msg::AudioStamped>(
           "vad", 10, std::bind(&WhisperServerNode::vad_callback, this, _1));
 
   this->goal_handle_ = nullptr;
@@ -71,11 +73,22 @@ void WhisperServerNode::enable_silero(bool enable) {
 }
 
 void WhisperServerNode::vad_callback(
-    const std_msgs::msg::Float32MultiArray::SharedPtr msg) {
+    const audio_common_msgs::msg::AudioStamped::SharedPtr msg) {
 
   this->enable_silero(false);
 
-  auto transcription = this->transcribe(msg->data);
+  std::vector<float> audio;
+  try {
+    audio = audio_common_dsp::AudioConverter::to_mono_float(
+        msg->audio.audio_data, msg->audio.info.format,
+        msg->audio.info.channels);
+  } catch (const std::exception &e) {
+    RCLCPP_ERROR(this->get_logger(), "Error while converting VAD audio: %s",
+                 e.what());
+    return;
+  }
+
+  auto transcription = this->transcribe(audio);
 
   {
     std::lock_guard<std::mutex> lock(this->transcription_mutex);

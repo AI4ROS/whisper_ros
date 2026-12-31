@@ -20,8 +20,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "whisper_ros/whisper_node.hpp"
+#include <exception>
+#include <vector>
+
+#include "audio_common_dsp/audio_converter.hpp"
 #include "whisper.h"
+#include "whisper_ros/whisper_node.hpp"
 
 using namespace whisper_ros;
 using std::placeholders::_1;
@@ -59,7 +63,7 @@ void WhisperNode::activate_ros_interfaces() {
       this->create_publisher<audio_common_msgs::msg::Transcription>(
           "transcription", 10);
   this->subscription_ =
-      this->create_subscription<std_msgs::msg::Float32MultiArray>(
+      this->create_subscription<audio_common_msgs::msg::AudioStamped>(
           "vad", 10, std::bind(&WhisperNode::vad_callback, this, _1));
 }
 
@@ -88,9 +92,20 @@ void WhisperNode::deactivate_ros_interfaces() {
 }
 
 void WhisperNode::vad_callback(
-    const std_msgs::msg::Float32MultiArray::SharedPtr msg) {
+    const audio_common_msgs::msg::AudioStamped::SharedPtr msg) {
 
-  auto transcription_msg = this->transcribe(msg->data);
+  std::vector<float> audio;
+  try {
+    audio = audio_common_dsp::AudioConverter::to_mono_float(
+        msg->audio.audio_data, msg->audio.info.format,
+        msg->audio.info.channels);
+  } catch (const std::exception &e) {
+    RCLCPP_ERROR(this->get_logger(), "Error while converting VAD audio: %s",
+                 e.what());
+    return;
+  }
+
+  auto transcription_msg = this->transcribe(audio);
   this->publisher_->publish(transcription_msg);
 }
 

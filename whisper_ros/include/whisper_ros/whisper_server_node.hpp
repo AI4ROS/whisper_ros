@@ -28,10 +28,10 @@
 #include <mutex>
 
 #include <rclcpp_action/rclcpp_action.hpp>
-#include <std_msgs/msg/float32_multi_array.hpp>
 #include <std_srvs/srv/set_bool.hpp>
 
 #include "audio_common_msgs/action/stt.hpp"
+#include "audio_common_msgs/msg/audio_stamped.hpp"
 #include "audio_common_msgs/msg/transcription.hpp"
 #include "whisper_ros/whisper_base_node.hpp"
 
@@ -86,7 +86,7 @@ private:
   std::shared_ptr<GoalHandleSTT> goal_handle_;
 
   /// Subscription to receive VAD data.
-  rclcpp::Subscription<std_msgs::msg::Float32MultiArray>::SharedPtr
+  rclcpp::Subscription<audio_common_msgs::msg::AudioStamped>::SharedPtr
       subscription_;
 
   /// Client to enable or disable Silero VAD.
@@ -99,7 +99,7 @@ private:
    * @brief Callback for processing VAD data.
    * @param msg The incoming VAD data message.
    */
-  void vad_callback(const std_msgs::msg::Float32MultiArray::SharedPtr msg);
+  void vad_callback(const audio_common_msgs::msg::AudioStamped::SharedPtr msg);
 
   /**
    * @brief Executes the STT goal.

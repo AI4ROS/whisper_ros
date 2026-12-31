@@ -16,6 +16,7 @@
   <depend>std_msgs</depend>
   <depend>std_srvs</depend>
   <depend>audio_common_msgs</depend>
+  <depend>audio_common_dsp</depend>
   <depend>whisper_cpp_vendor</depend>
   <depend>huggingface_hub_cpp</depend>
   <export>
